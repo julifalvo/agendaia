@@ -15,7 +15,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.db.models import Appointment, Profile
-from app.services.calendar import build_booking_ics
+from app.services.calendar import build_booking_ics, client_contact
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,10 @@ async def send_booking_confirmation(
     salon_name: str,
     booking_link: str | None = None,
 ) -> None:
-    """Manda el mail con el turno adjunto al email del invitado, si lo dejó.
+    """Manda el mail con el turno adjunto a la clienta, si hay un mail al que mandarlo.
+
+    El mail es el que dejó la invitada en el turno, o el de su perfil si
+    reservó con cuenta (ver `calendar.client_contact`).
 
     No-op silencioso si no hay email o Resend no está configurado — no
     levanta excepción en ningún caso, se llama de forma "fire and forget"
@@ -39,17 +42,18 @@ async def send_booking_confirmation(
     en cuyo caso el mail sale igual, solo sin esa línea.
     """
     settings = get_settings()
-    if not appointment.guest_email or not settings.resend_api_key:
+    client_name, client_email = client_contact(appointment)
+    if not client_email or not settings.resend_api_key:
         return
 
     ics = build_booking_ics(appointment, service_name, settings.resend_from_email, salon_name)
-    greeting = f" {appointment.guest_name}" if appointment.guest_name else ""
+    greeting = f" {client_name}" if client_name else ""
     link_html = (
         f'<p><a href="{booking_link}">Ver mi turno</a></p>' if booking_link else ""
     )
     body = {
         "from": f"{salon_name} <{settings.resend_from_email}>",
-        "to": [appointment.guest_email],
+        "to": [client_email],
         "subject": f"Tu turno en {salon_name} — {service_name}",
         "html": (
             f"<p>¡Hola{greeting}!</p>"
