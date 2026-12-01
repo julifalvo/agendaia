@@ -328,7 +328,7 @@ async def create_booking(
 
 
 async def attach_client_name(session: AsyncSession, appointment: Appointment) -> Appointment:
-    """Resuelve `client_name` desde `profiles` para armar el BookingOut.
+    """Resuelve `client_name`/`client_phone` desde `profiles` para armar el BookingOut.
 
     El turno solo guarda `client_id`; el nombre para mostrar se busca acá en
     vez de desnormalizarlo en la tabla, así no queda desactualizado si el
@@ -336,10 +336,14 @@ async def attach_client_name(session: AsyncSession, appointment: Appointment) ->
     """
     if appointment.client_id is None:
         appointment.client_name = None
+        appointment.client_phone = None
+        appointment.client_email = None
         return appointment
 
     profile = await session.get(Profile, appointment.client_id)
     appointment.client_name = profile.full_name if profile else None
+    appointment.client_phone = profile.phone if profile else None
+    appointment.client_email = profile.email if profile else None
     return appointment
 
 
@@ -694,11 +698,18 @@ async def _attach_client_names_bulk(
     if not client_ids:
         for a in appointments:
             a.client_name = None
+            a.client_phone = None
+            a.client_email = None
         return
 
     rows = await session.execute(
-        select(Profile.id, Profile.full_name).where(Profile.id.in_(client_ids))
+        select(Profile.id, Profile.full_name, Profile.phone, Profile.email).where(Profile.id.in_(client_ids))
     )
-    names = dict(rows.all())
+    contacts = {row.id: (row.full_name, row.phone, row.email) for row in rows.all()}
     for a in appointments:
-        a.client_name = names.get(a.client_id) if a.client_id else None
+        name, phone, email = (
+            contacts.get(a.client_id, (None, None, None)) if a.client_id else (None, None, None)
+        )
+        a.client_name = name
+        a.client_phone = phone
+        a.client_email = email

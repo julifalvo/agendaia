@@ -111,7 +111,10 @@ const BOOKING = {
   salon_id: "s1",
   client_id: null,
   client_name: null,
+  client_phone: null,
+  client_email: null,
   guest_name: "Julieta",
+  guest_phone: null,
   guest_email: null,
   staff_id: "staff-1",
   service_id: "svc-1",
@@ -289,6 +292,30 @@ describe("AdminCalendar", () => {
     await user.click(ownBookingButton);
 
     expect(screen.getByText("Reprogramar")).toBeInTheDocument();
+  });
+
+  it("el modal de edición ofrece recordar el turno por WhatsApp al teléfono de la clienta", async () => {
+    const OWN_BOOKING = {
+      ...BOOKING,
+      id: "b3",
+      staff_id: "staff-2",
+      guest_name: "Camila Gómez",
+      guest_phone: "011 15 1234-5678",
+      start_time: isoAt(0, 13),
+      end_time: isoAt(0, 14),
+    };
+    setupApiGet([OWN_BOOKING]);
+    mockUseProfile.mockReturnValue({ profile: staffProfile(), loading: false, refresh: vi.fn() });
+
+    renderCalendar();
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Camila/ }));
+
+    const link = screen.getByRole("link", { name: "Recordar por WhatsApp" });
+    const href = link.getAttribute("href")!;
+    expect(href).toMatch(/^https:\/\/wa\.me\/5491112345678\?text=/);
+    expect(decodeURIComponent(href.split("text=")[1])).toContain("¡Hola Camila! Te recordamos tu turno de Manicura");
   });
 
   it("un staff puede arrastrar su propio turno a otro día de su semana", async () => {

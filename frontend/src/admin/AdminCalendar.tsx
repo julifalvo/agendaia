@@ -917,6 +917,7 @@ export function AdminCalendar() {
         <BookingEditModal
           booking={editingBooking}
           staffOptions={visibleStaff}
+          serviceName={services.find((s) => s.id === editingBooking.service_id)?.name}
           onClose={() => setEditingBooking(null)}
           onChanged={load}
         />

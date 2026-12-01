@@ -72,7 +72,12 @@ export interface ApiBooking {
   client_id: string | null;
   // Resuelto server-side; null para invitados (ver guest_name).
   client_name: string | null;
+  // Teléfono del perfil del cliente registrado; para invitados ver guest_phone.
+  client_phone: string | null;
+  // Mail del perfil del cliente registrado; para invitados ver guest_email.
+  client_email: string | null;
   guest_name: string | null;
+  guest_phone: string | null;
   guest_email: string | null;
   staff_id: string;
   service_id: string;

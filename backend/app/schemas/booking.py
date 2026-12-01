@@ -96,7 +96,12 @@ class BookingOut(BaseModel):
     #: Nombre del cliente registrado, resuelto server-side (join sobre
     #: profiles). None para invitados: ahí el nombre está en `guest_name`.
     client_name: str | None = None
+    #: Teléfono del cliente registrado (de `profiles`), resuelto igual que
+    #: `client_name`. Para invitados el teléfono está en `guest_phone`.
+    client_phone: str | None = None
+    client_email: str | None = None
     guest_name: str | None
+    guest_phone: str | None = None
     guest_email: str | None = None
     staff_id: uuid.UUID
     service_id: uuid.UUID

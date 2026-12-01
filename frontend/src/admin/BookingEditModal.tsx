@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { ApiError } from "../lib/api";
+import { buildReminderLink } from "../lib/whatsapp";
+import { SalonContext } from "../hooks/SalonContext";
 import {
   cancelBooking,
   rescheduleBooking,
@@ -14,6 +16,8 @@ import type { AppointmentStatus } from "../types/booking";
 interface BookingEditModalProps {
   booking: ApiBooking;
   staffOptions: ApiStaff[];
+  /** Para el texto del recordatorio de WhatsApp; si falta, el mensaje lo omite. */
+  serviceName?: string;
   onClose: () => void;
   /** Refresca la lista/grilla del padre tras una mutación exitosa. */
   onChanged: () => void | Promise<void>;
@@ -26,7 +30,13 @@ interface BookingEditModalProps {
  * del formulario de reprogramar. Se unificó acá para que ambas vistas
  * compartan la misma lógica de mutación (busy/error incluidos).
  */
-export function BookingEditModal({ booking, staffOptions, onClose, onChanged }: BookingEditModalProps) {
+export function BookingEditModal({
+  booking,
+  staffOptions,
+  serviceName,
+  onClose,
+  onChanged,
+}: BookingEditModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -34,6 +44,15 @@ export function BookingEditModal({ booking, staffOptions, onClose, onChanged }: 
     time: toLocalTimeInput(booking.start_time),
     staffId: booking.staff_id,
   });
+
+  // useContext directo (no useSalon) para no exigir <SalonProvider> en tests.
+  const salonName = useContext(SalonContext)?.salon?.name;
+  const clientName = booking.client_name ?? booking.guest_name;
+  const phone = booking.guest_phone ?? booking.client_phone;
+  const reminderLink =
+    booking.status === "pending" || booking.status === "confirmed"
+      ? buildReminderLink({ phone, clientName, serviceName, salonName, startTime: booking.start_time })
+      : null;
 
   async function run(action: () => Promise<ApiBooking>, closeAfter: boolean) {
     setBusy(true);
@@ -96,8 +115,19 @@ export function BookingEditModal({ booking, staffOptions, onClose, onChanged }: 
           </button>
         </div>
         <p className="mt-1 text-sm text-charcoal/60">
-          {booking.client_name ?? booking.guest_name ?? "Cliente"}
+          {clientName ?? "Cliente"}
+          {phone && <span className="text-charcoal/40"> · {phone}</span>}
         </p>
+        {reminderLink && (
+          <a
+            href={reminderLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap-btn mt-3 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700 transition-colors hover:bg-green-100"
+          >
+            Recordar por WhatsApp
+          </a>
+        )}
 
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 

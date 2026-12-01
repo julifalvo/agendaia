@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiGet, ApiError } from "../lib/api";
 import { hasFullAccess } from "../lib/access";
 import { haptic } from "../lib/haptics";
+import { buildChatLink } from "../lib/whatsapp";
 import { useProfile } from "../hooks/useProfileContext";
 import { cancelBooking as cancelBookingAction, setBookingPaymentStatus, transitionBooking } from "./bookingActions";
 import { BookingEditModal } from "./BookingEditModal";
@@ -274,6 +275,9 @@ export function AdminMyBookings() {
                 const professional = staff[booking.staff_id];
                 const clientLabel = booking.client_name ?? booking.guest_name ?? "Cliente";
                 const isBusy = busyId === booking.id;
+                const phone = booking.guest_phone ?? booking.client_phone;
+                const email = booking.guest_email ?? booking.client_email;
+                const chatLink = buildChatLink(phone);
 
                 return (
                   <article
@@ -293,6 +297,32 @@ export function AdminMyBookings() {
                           {clientLabel}
                           {showProfessional && <> · con {professional?.full_name ?? "profesional"}</>}
                         </p>
+                        {(phone || email) && (
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-charcoal/60">
+                            {phone &&
+                              (chatLink ? (
+                                <a
+                                  href={chatLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Escribir por WhatsApp a ${clientLabel}`}
+                                  className="font-medium text-green-700 underline-offset-2 hover:underline"
+                                >
+                                  {phone} · WhatsApp
+                                </a>
+                              ) : (
+                                <span>{phone}</span>
+                              ))}
+                            {email && (
+                              <a
+                                href={`mailto:${email}`}
+                                className="min-w-0 break-all underline-offset-2 hover:underline"
+                              >
+                                {email}
+                              </a>
+                            )}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -398,6 +428,7 @@ export function AdminMyBookings() {
       {editingBooking && (
         <BookingEditModal
           booking={editingBooking}
+          serviceName={services[editingBooking.service_id]?.name}
           staffOptions={
             canViewAllStaff
               ? Object.values(staff)
