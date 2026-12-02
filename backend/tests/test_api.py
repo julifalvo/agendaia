@@ -225,6 +225,23 @@ def test_invitado_sin_whatsapp_no_puede_reservar(client):
     assert "whatsapp" in res.json()["message"].lower()
 
 
+def test_invitado_con_whatsapp_sin_digitos_suficientes_no_puede_reservar(client):
+    as_anonymous()
+
+    res = client.post(
+        "/api/v1/bookings",
+        json={
+            "salon_id": str(SALON_ID),
+            "service_id": str(SERVICE_ID),
+            "start_time": START.isoformat(),
+            "guest_name": "Julieta",
+            "guest_phone": "abc-123",
+        },
+    )
+    assert res.status_code == 422
+    assert res.json()["code"] == "invalid_contact"
+
+
 def test_invitado_no_puede_asignarse_client_id_ajeno(client):
     as_anonymous()
 

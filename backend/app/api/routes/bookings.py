@@ -12,7 +12,7 @@ from app.api.deps import (
     has_full_access,
     require_roles,
 )
-from app.core.errors import PermissionDenied, ResourceNotFound
+from app.core.errors import InvalidContact, PermissionDenied, ResourceNotFound
 from app.db.models import Appointment, AppointmentStatus, Profile, UserRole
 from app.db.session import get_session
 from app.schemas.booking import (
@@ -153,6 +153,12 @@ async def create_booking(
         if not (payload.guest_phone and payload.guest_phone.strip()):
             raise ResourceNotFound(
                 "Se requiere un número de WhatsApp para reservar como invitado"
+            )
+        # Con 8 dígitos ya entra cualquier número local sin código de país;
+        # lo que se descarta es texto suelto tipo "abc" o "-".
+        if sum(c.isdigit() for c in payload.guest_phone) < 8:
+            raise InvalidContact(
+                "El WhatsApp no parece un número válido: incluí el código de área"
             )
         client_id, guest_name, guest_phone, guest_email, created_by = (
             None,

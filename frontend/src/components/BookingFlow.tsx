@@ -599,6 +599,8 @@ export function BookingFlow() {
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const guestFullName = `${guestFirstName.trim()} ${guestLastName.trim()}`.trim();
+  // Mismo mínimo que valida el backend: filtra texto suelto tipo "abc" o "-".
+  const hasValidGuestPhone = (guestPhone.match(/\d/g)?.length ?? 0) >= 8;
   // El backend solo manda el mail con el turno adjunto para reservas de
   // invitado con email cargado (ver app/services/email.py) — clientes
   // logueados todavía no, por eso no se usa el email del profile acá.
@@ -1330,8 +1332,10 @@ export function BookingFlow() {
                 </div>
                 <input
                   type="tel"
-                  placeholder="WhatsApp"
+                  placeholder="WhatsApp * (con código de área)"
                   required
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
                   className="rounded-xl border border-charcoal/12 bg-white px-4 py-2.5 text-sm text-charcoal outline-none transition-all hover:border-baby-pink focus:border-champagne focus:ring-4 focus:ring-champagne/10"
@@ -1355,7 +1359,7 @@ export function BookingFlow() {
               disabled={
                 submitting ||
                 (bookingAsGuest &&
-                  (!guestFirstName.trim() || !guestLastName.trim() || !guestPhone.trim()))
+                  (!guestFirstName.trim() || !guestLastName.trim() || !hasValidGuestPhone))
               }
               onClick={handleSubmit}
               className="group mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r

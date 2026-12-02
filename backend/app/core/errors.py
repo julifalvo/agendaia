@@ -41,6 +41,13 @@ class StaffCannotPerformService(BookingError):
     code = "staff_cannot_perform_service"
 
 
+class InvalidContact(BookingError):
+    """Dato de contacto inválido (ej. un WhatsApp sin dígitos suficientes)."""
+
+    status_code = 422
+    code = "invalid_contact"
+
+
 class ResourceNotFound(BookingError):
     status_code = 404
     code = "not_found"
