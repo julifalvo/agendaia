@@ -29,7 +29,7 @@ services:
       - key: RESEND_FROM_EMAIL
         value: "onboarding@resend.dev"
       - key: BOOKING_DEPOSIT_AMOUNT
-        value: "8500"
+        value: "10000"
       - key: FRONTEND_BASE_URL
         sync: false
       - key: BACKEND_PUBLIC_URL

@@ -14,7 +14,7 @@ const SALON_ID = import.meta.env.VITE_SALON_ID;
 
 // Debe coincidir con BOOKING_DEPOSIT_AMOUNT en el backend — no hay endpoint
 // público que exponga el monto configurado antes de reservar.
-const DEPOSIT_AMOUNT = 8500;
+const DEPOSIT_AMOUNT = 10000;
 
 // Única forma de pagar la seña: transferencia directa (sin pasarela). El
 // salón confirma el turno a mano al ver la transferencia en su banco — ver

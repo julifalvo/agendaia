@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # Mercado Pago (Checkout Pro) para la seña de la reserva. Ver
     # app/services/payments.py.
     mercadopago_access_token: str = ""
-    booking_deposit_amount: Decimal = Decimal("8500")
+    booking_deposit_amount: Decimal = Decimal("10000")
     #: Dominio público del frontend, usado para armar los back_urls a los que
     #: Mercado Pago redirige al cliente después de pagar.
     frontend_base_url: str = "http://localhost:5173"

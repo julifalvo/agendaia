@@ -659,7 +659,7 @@ async def test_efectivo_congela_el_monto_de_sena_sin_llamar_a_mercadopago(
     appointment = await bookings.create_booking(session, request, now=NOW)
 
     assert appointment.payment_method == PaymentMethod.cash
-    assert appointment.deposit_amount == Decimal("8500")
+    assert appointment.deposit_amount == Decimal("10000")
     assert appointment.payment_status == PaymentStatus.pending
     assert appointment.status == AppointmentStatus.pending
     assert appointment.mp_init_point is None
@@ -675,7 +675,7 @@ async def test_mercadopago_crea_preferencia_y_deja_la_sena_pendiente(patched, mo
         return Interval(START, END)
 
     async def fake_create_preference(appointment, description):
-        assert appointment.deposit_amount == Decimal("8500")
+        assert appointment.deposit_amount == Decimal("10000")
         assert "Manicura" in description
         return {"id": "pref-123", "init_point": "https://mercadopago.com/checkout/pref-123"}
 
