@@ -1332,7 +1332,7 @@ export function BookingFlow() {
                 </div>
                 <input
                   type="tel"
-                  placeholder="WhatsApp * (con código de área)"
+                  placeholder="WhatsApp (obligatorio)"
                   required
                   inputMode="tel"
                   autoComplete="tel"
